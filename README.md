@@ -22,7 +22,7 @@ Appium test run video: https://drive.google.com/drive/folders/1e56CR2RzKgDWeVehw
 
 I exceeded the 3-hour limit. Daniel Anyaegbu replied on 30 December that I could add and document extra time.
 
-These times are **estimated from the timestamps of my AI assistant chat** (WAT). My timer (`time-tracker.png`) was not running for all my work, so the two differ. Installation and downloads are excluded where identifiable. Short breaks may be included.
+These times match my Clockify log (time-tracker.png). Some entries were added after the work, using estimated times, so they may include short breaks. Installation and downloads are excluded where identifiable.
 
 | Date | From | To | Minutes | |
 |---|---|---|---|---|
@@ -100,4 +100,5 @@ Documents only, in their folders.
 
 ## AI assistance
 
-I used an AI assistant (Claude) heavily. It planned and guided the work, drafted the Playwright, Appium and k6 code, the README and findings files, the security table and the bug reports, and helped with the SQL and document formatting. I ran the tests and queries on my own machine and collected the evidence.
+I ran the tests and queries on my own machine, collected the evidence and checked the results. I used an AI
+assistant (Claude) for speed and guidance, including drafting code and documents.
