@@ -1,0 +1,20 @@
+﻿account_id  stored  calculated  difference
+----------  ------  ----------  ----------
+1002        52900   50875.0     2025.0    
+1003        101950  100950.0    1000.0    
+reference  debits  credits
+---------  ------  -------
+TRF-0003   1       0      
+TRF-0004   2       1      
+reference  account_id  debit_count  total_debited
+---------  ----------  -----------  -------------
+TRF-0004   1002        2            4050         
+txn_id  reference  account_id  txn_type  amount  status   created_at         
+------  ---------  ----------  --------  ------  -------  -------------------
+15      TRF-0099   1003        DEBIT     1000    SUCCESS  2026-10-08 08:00:00
+reference  transfer_status  account_id  debited
+---------  ---------------  ----------  -------
+TRF-0005   FAILED           1001        8050   
+customer_id  full_name    kyc_tier  transfer_date  total_sent  daily_limit
+-----------  -----------  --------  -------------  ----------  -----------
+102          Tunde Bello  1         2026-10-07     60000       50000      

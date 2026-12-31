@@ -1,0 +1,576 @@
+{
+  "info": {
+    "_postman_id": "46262fce-5f3e-4c7d-9329-3fa2c0cdf02a",
+    "name": "ParaBank API (Sycamore NG)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "45718912",
+    "_collection_link": "https://go.postman.co/collection/45718912-46262fce-5f3e-4c7d-9329-3fa2c0cdf02a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Happy Path",
+      "item": [
+        {
+          "name": "01 Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Customer fields have correct types', () => {",
+                  "  pm.expect(body.id).to.be.a('number');",
+                  "  pm.expect(body.firstName).to.be.a('string');",
+                  "  pm.expect(body.lastName).to.be.a('string');",
+                  "});",
+                  "pm.environment.set('customerId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login/{{username}}/{{password}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login",
+                "{{username}}",
+                "{{password}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 List accounts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accounts = pm.response.json();",
+                  "const customerId = Number(pm.environment.get('customerId'));",
+                  "",
+                  "pm.test('Customer has at least two accounts', () =>",
+                  "  pm.expect(accounts).to.be.an('array').with.length.of.at.least(2));",
+                  "",
+                  "pm.test('Accounts have correct fields and owner', () => {",
+                  "  accounts.forEach(a => {",
+                  "    pm.expect(a.id).to.be.a('number');",
+                  "    pm.expect(a.type).to.be.a('string');",
+                  "    pm.expect(a.balance).to.be.a('number');",
+                  "    pm.expect(a.customerId).to.eql(customerId);",
+                  "  });",
+                  "});",
+                  "",
+                  "// Source = highest balance, destination = next",
+                  "const sorted = [...accounts].sort((x, y) => y.balance - x.balance);",
+                  "pm.environment.set('fromAccountId', sorted[0].id);",
+                  "pm.environment.set('toAccountId', sorted[1].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{customerId}}",
+                "accounts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 Source balance before",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const a = pm.response.json();",
+                  "pm.test('Correct source account and types', () => {",
+                  "  pm.expect(a.id).to.eql(Number(pm.environment.get('fromAccountId')));",
+                  "  pm.expect(a.type).to.be.a('string');",
+                  "  pm.expect(a.balance).to.be.a('number');",
+                  "});",
+                  "pm.environment.set('fromBefore', a.balance);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/accounts/{{fromAccountId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "accounts",
+                "{{fromAccountId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 Destination balance before",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const a = pm.response.json();",
+                  "pm.test('Correct destination account and types', () => {",
+                  "  pm.expect(a.id).to.eql(Number(pm.environment.get('toAccountId')));",
+                  "  pm.expect(a.balance).to.be.a('number');",
+                  "});",
+                  "pm.environment.set('toBefore', a.balance);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/accounts/{{toAccountId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "accounts",
+                "{{toAccountId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 Transfer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Business success message returned', () =>",
+                  "  pm.expect(pm.response.text()).to.include('Successfully transferred'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount={{transferAmount}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "{{transferAmount}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 List transactions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const list = pm.response.json();",
+                  "const latest = list.reduce((x, y) => (y.id > x.id ? y : x));",
+                  "pm.test('Latest transaction is the debit just made', () => {",
+                  "  pm.expect(latest.id).to.be.a('number');",
+                  "  pm.expect(latest.type).to.eql('Debit');",
+                  "  pm.expect(latest.amount).to.eql(Number(pm.variables.get('transferAmount')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/accounts/{{fromAccountId}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "accounts",
+                "{{fromAccountId}}",
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 Source balance after",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const a = pm.response.json();",
+                  "const expected = Number(pm.environment.get('fromBefore'))",
+                  "  - Number(pm.variables.get('transferAmount'));",
+                  "pm.test('Source debited by exactly the amount', () =>",
+                  "  pm.expect(a.balance).to.be.closeTo(expected, 0.001));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/accounts/{{fromAccountId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "accounts",
+                "{{fromAccountId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 Destination balance after",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const a = pm.response.json();",
+                  "const expected = Number(pm.environment.get('toBefore'))",
+                  "  + Number(pm.variables.get('transferAmount'));",
+                  "pm.test('Destination credited by exactly the amount', () =>",
+                  "  pm.expect(a.balance).to.be.closeTo(expected, 0.001));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/accounts/{{toAccountId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "accounts",
+                "{{toAccountId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response under 3 seconds', () =>",
+              "  pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative",
+      "item": [
+        {
+          "name": "N1 Zero amount",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N2 Negative amount",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=-10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "-10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N3 Non-numeric amount",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N4 Non-existent account",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId=999999999&amount=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "999999999"
+                },
+                {
+                  "key": "amount",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N5 Missing amount",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N6 Over balance",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount={{overAmount}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transfer"
+              ],
+              "query": [
+                {
+                  "key": "fromAccountId",
+                  "value": "{{fromAccountId}}"
+                },
+                {
+                  "key": "toAccountId",
+                  "value": "{{toAccountId}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "{{overAmount}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get('baseUrl');",
+              "const read = (key, done) => pm.sendRequest(",
+              "  { url: `${base}/accounts/${pm.environment.get(key)}`, header: { Accept: 'application/json' } },",
+              "  (err, res) => done(res.json().balance));",
+              "",
+              "read('fromAccountId', from => {",
+              "  pm.variables.set('fromStart', from);",
+              "  pm.variables.set('overAmount', from + 100);",
+              "  read('toAccountId', to => pm.variables.set('toStart', to));",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get('baseUrl');",
+              "const read = (key, done) => pm.sendRequest(",
+              "  { url: `${base}/accounts/${pm.environment.get(key)}`, header: { Accept: 'application/json' } },",
+              "  (err, res) => done(res.json().balance));",
+              "",
+              "read('fromAccountId', from => read('toAccountId', to => {",
+              "  const fromStart = Number(pm.variables.get('fromStart'));",
+              "  const toStart = Number(pm.variables.get('toStart'));",
+              "  console.log(`${pm.info.requestName} | HTTP ${pm.response.code} | ${pm.response.text().slice(0, 150)} | source ${fromStart} -> ${from} | dest ${toStart} -> ${to}`);",
+              "",
+              "  pm.test('Rejected with a 4xx status', () =>",
+              "    pm.expect(pm.response.code).to.be.within(400, 499));",
+              "  pm.test('Balances unchanged', () => {",
+              "    pm.expect(from).to.eql(fromStart);",
+              "    pm.expect(to).to.eql(toStart);",
+              "  });",
+              "}));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "transferAmount",
+      "value": ""
+    }
+  ]
+}
